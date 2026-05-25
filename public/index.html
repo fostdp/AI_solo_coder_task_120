@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>迷宫滚球</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- 开始界面 -->
+        <div id="start-screen" class="screen active">
+            <h1>迷宫滚球</h1>
+            <p class="subtitle">倾斜手机或使用方向键控制小球</p>
+            
+            <div class="difficulty-selector">
+                <label for="difficulty">难度选择：</label>
+                <select id="difficulty">
+                    <option value="easy">简单 (5x5)</option>
+                    <option value="normal" selected>中等 (10x10)</option>
+                    <option value="hard">困难 (15x15)</option>
+                </select>
+            </div>
+            
+            <div class="mode-selector">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="trap-mode">
+                    <span class="checkbox-custom"></span>
+                    <span>陷阱模式（滚入陷阱扣5秒）</span>
+                </label>
+            </div>
+            
+            <div class="control-info">
+                <div class="control-item">
+                    <span class="control-icon">📱</span>
+                    <span>手机：倾斜控制</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-icon">⌨️</span>
+                    <span>键盘：方向键 / WASD</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-icon">👆</span>
+                    <span>触屏：虚拟方向键</span>
+                </div>
+            </div>
+            
+            <button id="start-btn" class="primary-btn">开始游戏</button>
+            <button id="editor-btn" class="secondary-btn">🎨 关卡编辑器</button>
+            <button id="challenge-btn" class="secondary-btn">🔗 输入分享码</button>
+            <button id="leaderboard-btn" class="secondary-btn">排行榜</button>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="stat">
+                    <span class="stat-label">用时</span>
+                    <span id="timer" class="stat-value">00:00.0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">步数</span>
+                    <span id="steps" class="stat-value">0</span>
+                </div>
+                <button id="pause-btn" class="icon-btn">⏸️</button>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="game-canvas"></canvas>
+            </div>
+            
+            <div class="virtual-controls" id="virtual-controls">
+                <div class="dpad">
+                    <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+                    <div class="dpad-row">
+                        <div class="dpad-btn dpad-left" data-dir="left">◀</div>
+                        <div class="dpad-center"></div>
+                        <div class="dpad-btn dpad-right" data-dir="right">▶</div>
+                    </div>
+                    <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+                </div>
+            </div>
+            
+            <div class="game-footer">
+                <p class="hint">控制小球到达 <span class="goal-color">绿色终点</span>，避开 <span class="trap-color">红色陷阱</span></p>
+            </div>
+        </div>
+
+        <!-- 暂停界面 -->
+        <div id="pause-screen" class="screen overlay">
+            <div class="modal">
+                <h2>游戏暂停</h2>
+                <button id="resume-btn" class="primary-btn">继续游戏</button>
+                <button id="restart-btn" class="secondary-btn">重新开始</button>
+                <button id="quit-btn" class="danger-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 陷阱提示界面 -->
+        <div id="trap-screen" class="screen overlay">
+            <div class="modal">
+                <h2>⚠️ 掉入陷阱！</h2>
+                <p class="trap-penalty">扣除5秒时间</p>
+                <button id="trap-ok-btn" class="primary-btn">继续</button>
+            </div>
+        </div>
+
+        <!-- 胜利界面 -->
+        <div id="victory-screen" class="screen overlay">
+            <div class="modal">
+                <h2>🎉 恭喜通关！</h2>
+                
+                <div class="victory-stats">
+                    <div class="victory-stat">
+                        <span class="victory-label">用时</span>
+                        <span id="final-time" class="victory-value">00:00.0</span>
+                    </div>
+                    <div class="victory-stat">
+                        <span class="victory-label">步数</span>
+                        <span id="final-steps" class="victory-value">0</span>
+                    </div>
+                </div>
+                
+                <div class="score-form">
+                    <label for="player-name">输入你的名字保存成绩：</label>
+                    <input type="text" id="player-name" maxlength="20" placeholder="最多20个字符">
+                    <button id="save-score-btn" class="primary-btn">保存成绩</button>
+                </div>
+                
+                <div id="save-message" class="save-message"></div>
+                
+                <button id="play-again-btn" class="primary-btn">再玩一次</button>
+                <button id="victory-menu-btn" class="secondary-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 排行榜界面 -->
+        <div id="leaderboard-screen" class="screen">
+            <h2>🏆 排行榜</h2>
+            
+            <div class="difficulty-selector">
+                <label for="leaderboard-difficulty">难度：</label>
+                <select id="leaderboard-difficulty">
+                    <option value="easy">简单</option>
+                    <option value="normal" selected>中等</option>
+                    <option value="hard">困难</option>
+                    <option value="custom">自定义关卡</option>
+                </select>
+            </div>
+            
+            <div id="custom-level-selector" class="custom-level-selector" style="display: none;">
+                <label for="custom-level-hash">关卡分享码：</label>
+                <input type="text" id="custom-level-hash" placeholder="输入关卡分享码">
+                <button id="load-custom-leaderboard-btn" class="small-btn">加载</button>
+            </div>
+            
+            <div id="leaderboard-loading" class="loading">加载中...</div>
+            <table id="leaderboard-table" class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>名字</th>
+                        <th>用时</th>
+                        <th>步数</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+            <div id="leaderboard-empty" class="empty-message">暂无记录，快来挑战吧！</div>
+            
+            <button id="back-to-menu-btn" class="secondary-btn">返回主菜单</button>
+        </div>
+
+        <!-- 关卡编辑器界面 -->
+        <div id="editor-screen" class="screen">
+            <h2>🎨 关卡编辑器</h2>
+            
+            <div class="editor-controls">
+                <div class="editor-tools">
+                    <button id="tool-wall" class="tool-btn active" data-tool="wall">🧱 画墙</button>
+                    <button id="tool-erase" class="tool-btn" data-tool="erase">🧹 擦除</button>
+                    <button id="tool-start" class="tool-btn" data-tool="start">🔵 起点</button>
+                    <button id="tool-end" class="tool-btn" data-tool="end">🟢 终点</button>
+                    <button id="tool-trap" class="tool-btn" data-tool="trap">🔴 陷阱</button>
+                </div>
+                
+                <div class="editor-size">
+                    <label for="editor-size">关卡大小：</label>
+                    <select id="editor-size">
+                        <option value="5">5x5</option>
+                        <option value="10" selected>10x10</option>
+                        <option value="15">15x15</option>
+                    </select>
+                    <button id="apply-size-btn" class="small-btn">应用</button>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="editor-canvas"></canvas>
+            </div>
+            
+            <div class="editor-info">
+                <p><strong>操作说明：</strong> 点击/拖动格子进行绘制，确保有且仅有一个起点(S)和一个终点(G)</p>
+            </div>
+            
+            <div class="editor-actions">
+                <button id="test-level-btn" class="primary-btn">🎮 测试关卡</button>
+                <button id="generate-share-code-btn" class="primary-btn">🔗 生成分享码</button>
+                <button id="clear-level-btn" class="danger-btn">🗑️ 清空</button>
+                <button id="editor-menu-btn" class="secondary-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 分享码弹窗 -->
+        <div id="share-code-modal" class="screen overlay">
+            <div class="modal">
+                <h2>🔗 关卡分享码</h2>
+                <p class="share-instruction">将此分享码发送给朋友，他们可以通过"输入分享码"来挑战你的关卡</p>
+                <div class="share-code-display">
+                    <input type="text" id="share-code-input" readonly>
+                    <button id="copy-share-code-btn" class="small-btn">复制</button>
+                </div>
+                <div id="copy-message" class="copy-message"></div>
+                <button id="close-share-modal-btn" class="secondary-btn">关闭</button>
+            </div>
+        </div>
+
+        <!-- 输入分享码界面 -->
+        <div id="challenge-screen" class="screen">
+            <h2>🔗 输入分享码</h2>
+            <p class="subtitle">输入朋友的关卡分享码开始挑战</p>
+            
+            <div class="share-code-input">
+                <input type="text" id="challenge-code" placeholder="请输入分享码" maxlength="100">
+            </div>
+            
+            <button id="start-challenge-btn" class="primary-btn">开始挑战</button>
+            <div id="challenge-error" class="error-message"></div>
+            <button id="challenge-menu-btn" class="secondary-btn">返回主菜单</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
